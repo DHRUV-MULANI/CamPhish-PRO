@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Telegram Bot Control Panel</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background-color: #f5f5f5;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        h1 {
+            color: #333;
+            text-align: center;
+        }
+
+        .status-box {
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 5px;
+            text-align: center;
+            font-weight: bold;
+        }
+
+        .status-running {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .status-stopped {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .status-error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .controls {
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        button {
+            padding: 10px 20px;
+            margin: 0 10px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        .btn-start {
+            background-color: #28a745;
+            color: white;
+        }
+
+        .btn-stop {
+            background-color: #dc3545;
+            color: white;
+        }
+
+        .btn-restart {
+            background-color: #ffc107;
+            color: black;
+        }
+
+        .output-box {
+            width: 100%;
+            height: 300px;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            background-color: #f8f9fa;
+            font-family: monospace;
+            white-space: pre-wrap;
+            overflow-y: scroll;
+        }
+
+        .loading {
+            text-align: center;
+            color: #666;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>Telegram Bot Control Panel</h1>
+
+        <div id="status-box" class="status-box status-stopped">Status: Stopped</div>
+
+        <div class="controls">
+            <button id="start-btn" class="btn-start">Start Bot</button>
+            <button id="stop-btn" class="btn-stop">Stop Bot</button>
+            <button id="restart-btn" class="btn-restart">Restart Bot</button>
+        </div>
+
+        <h3>Bot Output:</h3>
+        <textarea id="output" class="output-box" readonly></textarea>
+    </div>
+
+    <script>
+        // Update status and output every 2 seconds
+        let autoUpdateInterval = null;
+
+        function updateStatus() {
+            fetch('/status')
+                .then(response => response.json())
+                .then(data => {
+                    const statusBox = document.getElementById('status-box');
+                    const outputBox = document.getElementById('output');
+
+                    // Update status display
+                    statusBox.textContent = `Status: ${data.status.charAt(0).toUpperCase() + data.status.slice(1)}`;
+
+                    // Update status box class
+                    statusBox.className = `status-box status-${data.status}`;
+
+                    // Update output
+                    outputBox.value = data.output;
+                    // Auto-scroll to bottom
+                    outputBox.scrollTop = outputBox.scrollHeight;
+                })
+                .catch(error => {
+                    console.error('Error fetching status:', error);
+                });
+        }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            // Initial status update
+            updateStatus();
+
+            // Start auto-update
+            autoUpdateInterval = setInterval(updateStatus, 2000);
+
+            // Button event handlers
+            document.getElementById('start-btn').addEventListener('click', function () {
+                fetch('/start', { method: 'POST' })
+                    .then(response => response.json())
+                    .then(data => {
+                        console.log('Bot start response:', data);
+                        updateStatus(); // Update immediately after action
+                    })
+                    .catch(error => {
+                        console.error('Error starting bot:', error);
+                    });
+            });
+
+            document.getElementById('stop-btn').addEventListener('click', function () {
+                fetch('/stop', { method: 'POST' })
+                    .then(response => response.json())
+                    .then(data => {
+                        console.log('Bot stop response:', data);
+                        updateStatus(); // Update immediately after action
+                    })
+                    .catch(error => {
+                        console.error('Error stopping bot:', error);
+                    });
+            });
+
+            document.getElementById('restart-btn').addEventListener('click', function () {
+                fetch('/restart', { method: 'POST' })
+                    .then(response => response.json())
+                    .then(data => {
+                        console.log('Bot restart response:', data);
+                        updateStatus(); // Update immediately after action
+                    })
+                    .catch(error => {
+                        console.error('Error restarting bot:', error);
+                    });
+            });
+        });
+
+        // Clean up interval when page is unloaded
+        window.addEventListener('beforeunload', function () {
+            if (autoUpdateInterval) {
+                clearInterval(autoUpdateInterval);
+            }
+        });
+    </script>
+</body>
+
+</html>

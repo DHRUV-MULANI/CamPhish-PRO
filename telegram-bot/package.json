@@ -1,0 +1,35 @@
+{
+  "name": "telegram-osint-bot",
+  "version": "1.0.0",
+  "description": "Telegram OSINT Bot with Control Panel - Node.js version",
+  "main": "bot.js",
+  "scripts": {
+    "start": "node bot.js",
+    "control": "node control.js",
+    "dashboard": "node dashboard.js",
+    "dev": "nodemon bot.js",
+    "install-dev": "npm install && npm install -g nodemon"
+  },
+  "keywords": [
+    "telegram",
+    "bot",
+    "osint",
+    "search"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "node-telegram-bot-api": "^0.64.0",
+    "better-sqlite3": "^9.2.2",
+    "axios": "^1.6.2",
+    "express": "^4.18.2",
+    "ejs": "^3.1.9",
+    "dotenv": "^16.3.1"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.2"
+  },
+  "engines": {
+    "node": ">=14.0.0"
+  }
+}
